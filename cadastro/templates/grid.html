@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block 'head' %}
+<link rel="stylesheet" href="{% static 'plataforma/css/home.css' %}">
+<title>Grid de Pessoas</title>
+<style>
+/* Mantém estilo do IMOBI original */
+.container {
+    max-width: 1200px;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 20px 0;
+}
+
+.page-title {
+    color: #30CD9E;
+    font-size: 40px;
+    font-weight: bold;
+}
+
+.btn-novo {
+    background-color: #30CD9E;
+    color: white;
+    border: none;
+    font-size: 20px;
+    padding: 8px 20px;
+    border-radius: 20px;
+    text-decoration: none;
+}
+
+.btn-novo:hover {
+    color: white;
+    text-decoration: none;
+}
+
+.table-container {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.table th {
+    background-color: #30CD9E;
+    color: white;
+    font-size: 16px;
+}
+
+.btn-action {
+    font-size: 14px;
+    padding: 5px 15px;
+    border-radius: 15px;
+    margin-right: 5px;
+}
+
+.btn-edit {
+    background-color: #30CD9E;
+    color: white;
+    border: none;
+}
+
+.btn-delete {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px;
+}
+</style>
+{% endblock %}
+
+{% block 'body' %}
+<div class="container">
+    <br>
+
+    <div class="page-header">
+        <h2 class="page-title">Grid de Pessoas</h2>
+        <a href="{% url 'chamarForm' %}" class="btn-novo">Nova Pessoa</a>
+    </div>
+
+    {% if donos %}
+    <div class="table-container">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Email</th>
+                    <th>CPF</th>
+                    <th>Cidade</th>
+                    <th>Imóveis</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dono in donos %}
+                <tr>
+                    <td>{{ dono.nome }}</td>
+                    <td>{{ dono.email }}</td>
+                    <td>{{ dono.cpf }}</td>
+                    <td>{{ dono.cidade_nascto.nome }}</td>
+                    <td>
+                        {% for imovel in dono.imoveis.all|slice:":2" %}
+                            {{ imovel.rua }}{% if not forloop.last %}<br>{% endif %}
+                        {% empty %}
+                            <span style="color: gray;">Nenhum</span>
+                        {% endfor %}
+                        {% if dono.imoveis.count > 2 %}
+                            <br><small>+ {{ dono.imoveis.count|add:"-2" }} mais</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'chamarForm' dono.id %}" class="btn-action btn-edit">Editar</a>
+                        <button class="btn-action btn-delete" onclick="confirmarExclusao({{ dono.id }}, '{{ dono.nome }}')">Excluir</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p style="font-size: 20px; color: #666;">Nenhuma pessoa cadastrada</p>
+        <a href="{% url 'chamarForm' %}" class="btn-novo" style="margin-top: 15px;">Cadastrar primeira pessoa</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal de Confirmação -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color: #30CD9E; color: white;">
+                <h5 class="modal-title">Confirmar Exclusão</h5>
+                <button type="button" class="close" data-dismiss="modal" style="color: white;">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage">Tem certeza?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" data-dismiss="modal">Cancelar</button>
+                <a id="confirmBtn" href="#" class="btn" style="background-color: #30CD9E; color: white;">Confirmar</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmarExclusao(id, nome) {
+    document.getElementById('confirmMessage').innerHTML = 'Excluir <strong>' + nome + '</strong>?';
+    document.getElementById('confirmBtn').href = '/cadastro/excluir/' + id + '/';
+    $('#confirmModal').modal('show');
+}
+</script>
+{% endblock %}

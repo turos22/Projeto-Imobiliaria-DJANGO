@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl *)",
+      "Bash(./venv/Scripts/python.exe manage.py makemigrations cadastro)",
+      "Bash(pkill -f \"runserver\")"
+    ]
+  }
+}
