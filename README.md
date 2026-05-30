@@ -199,8 +199,7 @@ git branch -M main
 git push -u origin main
 ```
 
----
 
 <div align="center">
   Desenvolvido com 💚 usando Django
-</div>"# Projeto-Imobiliaria-DJANGO" 
+</div>
